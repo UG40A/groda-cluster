@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ess-matrix
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ess
+  sources:
+    - repoURL: ghcr.io/element-hq/ess-helm
+      chart: matrix-stack
+      targetRevision: 26.2.3
+      helm:
+        releaseName: ess-matrix
+        valueFiles:
+          - $values/apps/business/ess-matrix/values.yaml
+    - repoURL: https://github.com/UG40A/groda-cluster.git
+      targetRevision: main
+      ref: values
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

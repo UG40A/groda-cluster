@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: longhorn
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: longhorn-system
+  sources:
+    - repoURL: https://charts.longhorn.io
+      chart: longhorn
+      targetRevision: 1.7.2
+      helm:
+        releaseName: longhorn
+        valueFiles:
+          - $values/apps/infrastructure/longhorn/values.yaml
+    - repoURL: https://github.com/UG40A/groda-cluster.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/UG40A/groda-cluster.git
+      targetRevision: main
+      path: apps/infrastructure/longhorn/resources
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

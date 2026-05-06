@@ -1,0 +1,91 @@
+nameOverride: vm
+fullnameOverride: vm
+
+vmsingle:
+  enabled: true
+  spec:
+    retentionPeriod: "14d"
+    storage:
+      accessModes: [ReadWriteOnce]
+      storageClassName: longhorn
+      resources:
+        requests:
+          storage: 10Gi
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits:   { memory: 768Mi }
+
+vmcluster:
+  enabled: false
+
+vmagent:
+  enabled: true
+  spec:
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits:   { memory: 256Mi }
+
+vmalert:
+  enabled: true
+  spec:
+    resources:
+      requests: { cpu: 25m, memory: 64Mi }
+      limits:   { memory: 128Mi }
+
+alertmanager:
+  enabled: true
+  spec:
+    resources:
+      requests: { cpu: 25m, memory: 64Mi }
+      limits:   { memory: 128Mi }
+
+grafana:
+  enabled: true
+  forceDeployDatasources: true
+  forceDeployDashboards: true
+  defaultDashboardsTimezone: utc
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    hosts: [grafana.groda.me]
+    tls:
+      - hosts: [grafana.groda.me]
+        secretName: grafana-tls
+  persistence:
+    enabled: true
+    storageClassName: longhorn
+    size: 2Gi
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits:   { memory: 256Mi }
+  sidecar:
+    dashboards: { enabled: true, searchNamespace: ALL }
+    datasources: { enabled: true }
+  additionalDataSources:
+    - name: VictoriaLogs
+      type: victoriametrics-logs-datasource
+      access: proxy
+      url: http://vlogs-victoria-logs-single-server.monitoring.svc:9428
+      isDefault: false
+  plugins:
+    - victoriametrics-logs-datasource
+
+prometheus-node-exporter:
+  enabled: true
+  resources:
+    requests: { cpu: 25m, memory: 32Mi }
+    limits:   { memory: 64Mi }
+
+kube-state-metrics:
+  enabled: true
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits:   { memory: 128Mi }
+
+defaultRules:
+  create: true
+defaultDashboards:
+  enabled: true

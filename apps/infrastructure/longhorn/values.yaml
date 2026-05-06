@@ -1,0 +1,21 @@
+defaultSettings:
+  defaultReplicaCount: 1
+  storageMinimalAvailablePercentage: 5
+  defaultDataPath: /var/lib/longhorn
+  storageOverProvisioningPercentage: 100
+persistence:
+  defaultClass: false
+  defaultClassReplicaCount: 1
+ingress:
+  enabled: false
+longhornUI:
+  replicas: 1
+longhornManager:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits:   { memory: 512Mi }
+csi:
+  attacherReplicaCount: 1
+  provisionerReplicaCount: 1
+  resizerReplicaCount: 1
+  snapshotterReplicaCount: 1

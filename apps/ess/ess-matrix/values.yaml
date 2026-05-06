@@ -1,0 +1,87 @@
+serverName: groda.me
+
+certManager:
+  clusterIssuer: letsencrypt-prod
+
+postgres:
+  enabled: true
+  storage:
+    size: 10Gi
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 768Mi }
+
+synapse:
+  enabled: true
+  ingress:
+    host: matrix.groda.me
+    tlsSecret: ess-matrix-tls
+  media:
+    storage:
+      storageClassName: longhorn
+      size: 5Gi
+    maxUploadSize: 50M
+  resources:
+    requests: { cpu: 100m, memory: 512Mi }
+    limits: { memory: 1Gi }
+
+matrixAuthenticationService:
+  enabled: true
+  ingress:
+    host: account.groda.me
+    tlsSecret: ess-account-tls
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+
+elementWeb:
+  enabled: true
+  ingress:
+    host: chat.groda.me
+    tlsSecret: ess-chat-tls
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 128Mi }
+
+elementAdmin:
+  enabled: true
+  ingress:
+    host: admin.groda.me
+    tlsSecret: ess-admin-tls
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 128Mi }
+
+# MatrixRTC backend (Element Call)
+matrixRTC:
+  enabled: true
+  ingress:
+    host: mrtc.groda.me
+    tlsSecret: ess-mrtc-tls
+  sfu:
+    exposedServices:
+      rtcTcp:
+        enabled: true
+        portType: NodePort
+        port: 30881
+      rtcMuxedUdp:
+        enabled: true
+        portType: NodePort
+        port: 30882
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { memory: 256Mi }
+
+wellKnownDelegation:
+  enabled: true
+  ingress:
+    host: groda.me
+    tlsSecret: ess-wellknown-tls
+
+haproxy:
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { memory: 128Mi }
+
+hookshot:
+  enabled: false

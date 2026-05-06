@@ -1,0 +1,32 @@
+# Bootstrap values - ingress disabled (Traefik isn't up yet). The self-managed
+# `argocd` Application in apps/infrastructure/ takes over once Traefik syncs.
+global:
+  domain: argocd.groda.me
+configs:
+  params:
+    server.insecure: "true"
+controller:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits:   { memory: 768Mi }
+repoServer:
+  resources:
+    requests: { cpu: 50m,  memory: 128Mi }
+    limits:   { memory: 384Mi }
+server:
+  ingress:
+    enabled: false
+  resources:
+    requests: { cpu: 50m,  memory: 128Mi }
+    limits:   { memory: 256Mi }
+dex: { enabled: false }
+notifications: { enabled: false }
+applicationSet:
+  enabled: true
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits:   { memory: 128Mi }
+redis:
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits:   { memory: 128Mi }
